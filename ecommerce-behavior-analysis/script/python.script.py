@@ -28,29 +28,18 @@ buy["amount"] = buy["price"] * buy["qty"]
 print("用户数：", df["user_id"].nunique())
 print("有购买的用户数：", buy["user_id"].nunique())
 print("订单数：", len(buy))
-# 3.先试一下RFM
-last = buy.groupby("user_id")["time"].max()
-r = (pd.Timestamp("2026-01-01") - last).dt.days
-f = buy.groupby("user_id")["time"].count()
-m = buy.groupby("user_id")["amount"].sum()
-rfm = pd.DataFrame({"R": r, "F": f, "M": m})
-print(rfm.describe().round(1))
-counts = buy.groupby("user_id").size()
-repurchase_rate = (counts >= 2).sum() / len(counts) * 100
-print("复购率：", round(repurchase_rate, 2), "%")
-# 复购率快到98%了，平均每个人买5次，这个数据不太正常，用户分析先不做了
-# 4.按品牌汇总，取前5
+# 3.按品牌汇总，取前5
 brand_money = buy.groupby("brand")["amount"].sum()
 brand_num = buy.groupby("brand")["qty"].sum()
 top5 = pd.DataFrame({"sales_money": brand_money, "sales_num": brand_num})
 top5 = top5.sort_values("sales_money", ascending=False).head(5)
 top5 = top5.reset_index()
 print(top5)
-# 5.按月汇总销售额
+# 4.按月汇总销售额
 buy["month"] = buy["time"].dt.month
 month_sales = buy.groupby("month")["amount"].sum()
 print((month_sales / 10000).round(1))
-# 6.品牌销售额柱状图
+# 5.品牌销售额柱状图
 plt.figure(figsize=(8, 5))
 x = top5["brand"]
 y = top5["sales_money"] / 10000
@@ -61,7 +50,7 @@ plt.title("品牌销售额TOP5")
 plt.xlabel("品牌")
 plt.ylabel("销售额（万元）")
 plt.savefig("品牌销售额.png", dpi=150, bbox_inches="tight")
-# 7.每天销售额折线图
+# 6.每天销售额折线图
 daily = buy.groupby(buy["time"].dt.date)["amount"].sum() / 10000
 daily.index = pd.to_datetime(daily.index)
 daily = daily[daily.index < pd.Timestamp("2025-12-31")]  # 31号只有1个多小时的数据，去掉
@@ -69,7 +58,7 @@ days = list(daily.index)
 values = daily.values
 plt.figure(figsize=(14, 5.5))
 plt.plot(days, values, color="red", linewidth=1, marker="o", markersize=2)
-# 把双11标出来
+#7 把双11标出来
 d11 = pd.Timestamp("2025-11-11")
 plt.axvline(d11, color="gray", linestyle="--")
 plt.text(d11, daily.max() * 0.9, "双11", ha="center", fontsize=10)
